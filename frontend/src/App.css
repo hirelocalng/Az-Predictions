@@ -223,44 +223,67 @@ body::after {
   overflow: hidden;
 }
 
-/* Background photo — oversized + slow Ken Burns zoom/pan for a subtle
-   parallax feel without the iOS background-attachment:fixed bugs. */
+/* CSS-only atmosphere keeps the hero independent of remote image loading. */
 .hero-bg {
   position: absolute;
-  inset: -8%;
+  inset: 0;
   z-index: 0;
-  background-image: url('https://images.unsplash.com/photo-1748150572481-13ce492e1b2b?auto=format&fit=crop&w=2400&q=75');
-  background-size: cover;
-  background-position: center 60%;
-  animation: heroZoom 26s ease-in-out infinite alternate;
+  overflow: hidden;
+  background-color: #05070b;
+  background-image:
+    radial-gradient(ellipse 42% 48% at 17% 22%, rgba(0,214,143,0.22), transparent 72%),
+    radial-gradient(ellipse 38% 44% at 84% 17%, rgba(240,163,10,0.19), transparent 72%),
+    radial-gradient(ellipse 75% 52% at 52% 39%, rgba(16,29,43,0.52), transparent 82%),
+    linear-gradient(180deg, #05070b 0%, #080c12 62%, #080c12 78%, var(--bg) 100%);
 }
-@media (max-width: 600px) {
-  .hero-bg {
-    background-image: url('https://images.unsplash.com/photo-1748150572481-13ce492e1b2b?auto=format&fit=crop&w=900&q=70');
-  }
+.hero-bg::before,
+.hero-bg::after {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  pointer-events: none;
 }
-@keyframes heroZoom {
-  0%   { transform: scale(1.06) translate3d(0,0,0); }
-  100% { transform: scale(1.18) translate3d(0,-1.5%,0); }
+.hero-bg::before {
+  opacity: 0.24;
+  background-image:
+    radial-gradient(rgba(190,211,228,0.10) 0.6px, transparent 0.8px),
+    repeating-linear-gradient(90deg, transparent 0 63px, rgba(151,181,204,0.12) 64px),
+    repeating-linear-gradient(0deg, transparent 0 63px, rgba(151,181,204,0.12) 64px);
+  background-size: 4px 4px, 64px 64px, 64px 64px;
+  transform: perspective(760px) rotateX(48deg) scale(1.65) translateY(25%);
+  transform-origin: center bottom;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 42%, #000 12%, transparent 78%);
+  mask-image: radial-gradient(ellipse at 50% 42%, #000 12%, transparent 78%);
+}
+.hero-bg::after {
+  inset: -3%;
+  background-image:
+    radial-gradient(ellipse 74% 44% at 50% 0%, rgba(130,161,190,0.08), transparent 72%),
+    radial-gradient(ellipse 75% 36% at 50% -8%, transparent 57%, rgba(171,197,219,0.075) 58%, transparent 60%),
+    radial-gradient(rgba(255,255,255,0.10) 0.45px, transparent 0.7px);
+  background-size: auto, auto, 4px 4px;
+  opacity: 0.8;
+  animation: heroGlowDrift 18s ease-in-out infinite alternate;
+}
+@keyframes heroGlowDrift {
+  from { transform: translate3d(-0.4%, 0, 0) scale(1); }
+  to   { transform: translate3d(0.6%, -0.5%, 0) scale(1.025); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-bg { animation: none; }
+  .hero-bg::after { animation: none; }
 }
 
-/* Dark gradient overlay — keeps text readable, fades to the page bg at
-   the bottom so the hero blends into the next section. */
+/* Preserve contrast while letting the new lighting read through. */
 .hero-overlay {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background:
-    radial-gradient(ellipse 60% 50% at 50% 28%, rgba(0,208,132,0.10), transparent 70%),
-    linear-gradient(180deg,
-      rgba(5,5,8,0.55) 0%,
-      rgba(5,5,8,0.62) 35%,
-      rgba(5,5,8,0.82) 72%,
-      var(--bg) 100%
-    );
+  background: linear-gradient(180deg,
+    rgba(5,7,11,0.12) 0%,
+    rgba(5,7,11,0.18) 38%,
+    rgba(5,7,11,0.58) 76%,
+    var(--bg) 100%
+  );
 }
 
 .hero-eyebrow,
